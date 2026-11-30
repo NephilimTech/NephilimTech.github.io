@@ -13,17 +13,16 @@ interface VideoBackgroundProps {
 
 export const VideoBackground = ({
   src,
-  poster,
-  fallbackImage = "/wallpaper.png",
+  poster = '/bgvec.png',
+  fallbackImage = '/bgvec.png',
   autoPlay = true,
   muted = true,
   loop = true,
-  playsInline = true
+  playsInline = true,
 }: VideoBackgroundProps) => {
   const videoRef = useRef<HTMLVideoElement>(null)
   const [isLoaded, setIsLoaded] = useState(false)
   const [hasError, setHasError] = useState(false)
-  const [isPlaying, setIsPlaying] = useState(false)
 
   useEffect(() => {
     const video = videoRef.current
@@ -32,110 +31,93 @@ export const VideoBackground = ({
     const handleCanPlay = () => {
       setIsLoaded(true)
       if (autoPlay) {
-        video.play().catch(err => {
-          console.warn("Video autoplay failed:", err)
+        video.play().catch(() => {
+          // Graceful fallback to static image if autoplay is blocked
           setHasError(true)
         })
       }
     }
 
-    const handlePlay = () => setIsPlaying(true)
-    const handlePause = () => setIsPlaying(false)
-    const handleError = (e: Event) => {
-      console.error("Video error:", e)
+    const handleError = () => {
       setHasError(true)
     }
 
-    video.addEventListener('canplay', handleCanPlay)
-    video.addEventListener('play', handlePlay)
-    video.addEventListener('pause', handlePause)
-    video.addEventListener('error', handleError)
-
-    // Set video attributes
     video.muted = muted
     video.loop = loop
     video.playsInline = playsInline
 
+    if (video.readyState >= 3) {
+      handleCanPlay()
+    }
+
+    video.addEventListener('canplay', handleCanPlay)
+    video.addEventListener('error', handleError)
+
     return () => {
       video.removeEventListener('canplay', handleCanPlay)
-      video.removeEventListener('play', handlePlay)
-      video.removeEventListener('pause', handlePause)
       video.removeEventListener('error', handleError)
     }
   }, [autoPlay, muted, loop, playsInline])
 
-  // Fallback to image if video fails
-  if (hasError) {
-    return (
+  return (
+    <Box
+      position="absolute"
+      inset={0}
+      overflow="hidden"
+      bg="#090d16"
+      zIndex={0}
+    >
+      {/* Subtle obsidian & cyan-violet ambient backdrop while video initializes or on fallback */}
       <Box
         position="absolute"
-        top={0}
-        left={0}
-        right={0}
-        bottom={0}
-        overflow="hidden"
-        zIndex={0}
-      >
+        inset={0}
+        bg="#090d16"
+        backgroundImage="radial-gradient(circle at 20% 25%, rgba(56, 189, 248, 0.14), transparent 50%), radial-gradient(circle at 80% 75%, rgba(168, 85, 247, 0.14), transparent 50%)"
+      />
+
+      {hasError || !autoPlay ? (
         <Image
           src={fallbackImage}
-          alt="Background fallback"
+          alt=""
+          aria-hidden="true"
           objectFit="cover"
           width="100%"
           height="100%"
           position="absolute"
-          top={0}
-          left={0}
+          inset={0}
+          opacity={0.45}
         />
-      </Box>
-    )
-  }
-
-  return (
-    <Box
-      position="absolute"
-      top={0}
-      left={0}
-      right={0}
-      bottom={0}
-      overflow="hidden"
-      zIndex={0}
-    >
-      <video
-        ref={videoRef}
-        src={src}
-        poster={poster}
-        autoPlay={autoPlay}
-        muted={muted}
-        loop={loop}
-        playsInline={playsInline}
-        style={{
-          position: 'absolute',
-          top: '50%',
-          left: '50%',
-          width: '100%',
-          height: '100%',
-          objectFit: 'cover',
-          transform: 'translate(-50%, -50%)',
-          opacity: isLoaded ? 1 : 0,
-          transition: 'opacity 0.5s ease'
-        }}
-        aria-label="Background video"
-        aria-hidden="true"
-      />
-      
-      {/* Loading state */}
-      {!isLoaded && !hasError && (
-        <Box
-          position="absolute"
-          top={0}
-          left={0}
-          right={0}
-          bottom={0}
-          bgGradient="linear(135deg, #e55d87 0%, #5fc3e4 100%)"
-          opacity={1}
-          transition="opacity 0.5s ease"
+      ) : (
+        <video
+          ref={videoRef}
+          src={src}
+          poster={poster}
+          autoPlay={autoPlay}
+          muted={muted}
+          loop={loop}
+          playsInline={playsInline}
+          style={{
+            position: 'absolute',
+            top: '50%',
+            left: '50%',
+            width: '100%',
+            height: '100%',
+            objectFit: 'cover',
+            transform: 'translate(-50%, -50%)',
+            opacity: isLoaded ? 0.52 : 0,
+            transition: 'opacity 0.6s ease',
+          }}
+          aria-hidden="true"
         />
       )}
+
+      {/* Dark readable obsidian scrim */}
+      <Box
+        position="absolute"
+        inset={0}
+        bgGradient="linear(to-b, rgba(9, 13, 22, 0.72) 0%, rgba(9, 13, 22, 0.56) 50%, rgba(9, 13, 22, 0.90) 100%)"
+        pointerEvents="none"
+      />
     </Box>
   )
 }

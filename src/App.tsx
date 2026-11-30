@@ -3,237 +3,231 @@ import {
   Box,
   Button,
   Container,
+  Flex,
   Heading,
-  Text,
-  VStack,
-  usePrefersReducedMotion,
   HStack,
   Image,
-  useBreakpointValue,
+  SimpleGrid,
+  Text,
+  usePrefersReducedMotion,
+  VStack,
 } from '@chakra-ui/react'
 import { keyframes } from '@emotion/react'
+import { ArrowRight, Cpu, Dna, Network } from 'lucide-react'
 import { ScrollIndicator } from './components/ScrollIndicator'
 import { MobileNavigation } from './components/MobileNavigation'
 import { GrainEffect } from './components/GrainEffect'
 import { VideoBackground } from './components/VideoBackground'
-import { BackgroundConfig } from './components/BackgroundConfig'
-import { TypewriterText } from './components/TypewriterText'
-import { Footer } from './components/Footer'
+import { DomainSection } from './components/DomainSection'
 import { AboutSection } from './components/AboutSection'
-import { QuantumSection } from './components/QuantumSection'
-import { AISection } from './components/AISection'
-import { LifeScienceSection } from './components/LifeScienceSection'
-
-type BackgroundType = 'gradient' | 'video'
-
-const logoPop = keyframes`
-  0% { opacity: 0; transform: translateY(20px) scale(.35); filter: blur(4px) hue-rotate(-8deg); }
-  60% { opacity: 1; transform: translateY(0px) scale(1.0); filter: blur(0) hue-rotate(0); }
-  100% { opacity: 1; transform: translateY(0) scale(1); }
-`
+import { Footer } from './components/Footer'
+import { domains } from './data/domains'
 
 const fadeUp = keyframes`
-  from { opacity: 0; transform: translateY(12px); }
+  from { opacity: 0; transform: translateY(10px); }
   to { opacity: 1; transform: translateY(0); }
 `
 
+const NAV_LINKS = [
+  { id: 'quantum', label: 'Quantum', title: 'Quantum', accent: '#38bdf8' },
+  { id: 'ai', label: 'AI', title: 'AI', accent: '#c084fc' },
+  { id: 'life-science', label: 'Life Science', title: 'Life Science', accent: '#34d399' },
+  { id: 'about', label: 'About', title: 'Vision', accent: '#a855f7' },
+] as const
+
+const CONVERGENCE_PILLARS = [
+  {
+    targetId: 'quantum',
+    label: '01 · Optical Hardware',
+    title: 'Quantum Photonics',
+    description:
+      'High-Q silicon nanocavities and programmable interferometer meshes provide the low-latency optical fabric for quantum links and photonic compute.',
+    accent: '#38bdf8',
+    icon: Cpu,
+    cta: 'Explore Quantum',
+  },
+  {
+    targetId: 'ai',
+    label: '02 · Autonomous Intelligence',
+    title: 'Multi-Agent AI',
+    description:
+      'Governed multi-agent swarms inverse-design photonic layouts, synthesize scientific knowledge, and orchestrate in-silico workflows.',
+    accent: '#c084fc',
+    icon: Network,
+    cta: 'Explore AI',
+  },
+  {
+    targetId: 'life-science',
+    label: '03 · Molecular Engineering',
+    title: 'In-Silico Biologics',
+    description:
+      'High-fidelity structural modeling and ML simulation engineer therapeutic candidates with higher developability from digital design to assay.',
+    accent: '#34d399',
+    icon: Dna,
+    cta: 'Explore Life Science',
+  },
+] as const
+
 function App() {
   const prefersReduced = usePrefersReducedMotion()
-  const [isNavVisible, setIsNavVisible] = useState(false)
-  const [backgroundType, setBackgroundType] = useState<BackgroundType>('video')
-  const [grainEffectEnabled, setGrainEffectEnabled] = useState(true)
+  const [isScrolled, setIsScrolled] = useState(false)
+  const [activeSection, setActiveSection] = useState('hero')
 
-  // Responsive values
-  // const isMobile = useBreakpointValue({ base: true, md: false })
-  const padding = useBreakpointValue({ base: '10px', md: '15px' })
-  const borderRadius = useBreakpointValue({ base: '15px', md: '25px' })
-  const logoSize = useBreakpointValue({ base: '120px', md: '200px' })
-  const headingSize = useBreakpointValue({ base: '2xl', md: '3xl' })
-  const textSize = useBreakpointValue({ base: 'lg', md: '2xl' })
-  const navFontSize = useBreakpointValue({ base: 'md', md: 'lg' })
-  const bannerFontSize = useBreakpointValue({ base: '3xl', md: '3xl' })
-
-  // Sample video URL - can be easily replaced
-  const videoUrl = "/bg_vid.mp4"
-
-  // Simple scroll function
   const scrollToSection = (sectionId: string) => {
     const el = document.getElementById(sectionId)
     if (el) {
-      el.scrollIntoView({ behavior: 'smooth' })
+      el.scrollIntoView({ behavior: prefersReduced ? 'auto' : 'smooth' })
     }
   }
 
-  // Simple scroll to next section
-  const scrollToNext = () => {
-    scrollToSection('quantum')
-  }
-
-  const [activeSection, setActiveSection] = useState('hero')
-
-  // Handle scroll event to show/hide navbar and track active section
   useEffect(() => {
-    const handleScroll = () => {
-      const heroSection = document.getElementById('hero')
-      if (heroSection) {
-        const heroBottom = heroSection.getBoundingClientRect().bottom
-        // Show navbar when we've scrolled past 30% of the hero section
-        setIsNavVisible(heroBottom < window.innerHeight * 0.3)
+    const sectionIds = ['hero', 'quantum', 'ai', 'life-science', 'about']
+    let rafId = 0
+
+    const updateScrollState = () => {
+      rafId = 0
+      setIsScrolled(window.scrollY > 36)
+
+      const triggerLine = window.innerHeight * 0.36
+      let current = 'hero'
+
+      for (const id of sectionIds) {
+        const el = document.getElementById(id)
+        if (el && el.getBoundingClientRect().top <= triggerLine) {
+          current = id
+        }
+      }
+
+      setActiveSection(current)
+    }
+
+    const onScroll = () => {
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(updateScrollState)
       }
     }
 
-    const observerOptions = {
-      root: null,
-      rootMargin: '-50% 0px -50% 0px', // Trigger when section is in middle of viewport
-      threshold: 0
-    }
-
-    const observerCallback = (entries: IntersectionObserverEntry[]) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          setActiveSection(entry.target.id)
-        }
-      })
-    }
-
-    const observer = new IntersectionObserver(observerCallback, observerOptions)
-    const sections = ['hero', 'quantum', 'ai', 'life-science', 'about']
-
-    sections.forEach(id => {
-      const element = document.getElementById(id)
-      if (element) observer.observe(element)
-    })
-
-    window.addEventListener('scroll', handleScroll, { passive: true })
+    updateScrollState()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onScroll, { passive: true })
 
     return () => {
-      window.removeEventListener('scroll', handleScroll)
-      observer.disconnect()
+      if (rafId) window.cancelAnimationFrame(rafId)
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onScroll)
     }
   }, [])
 
-  // Ensure page starts at top on load
-  useEffect(() => {
-    // Force scroll to top immediately and prevent browser scroll restoration
-    window.scrollTo(0, 0)
-    if ('scrollRestoration' in history) {
-      history.scrollRestoration = 'manual'
-    }
-
-    // Force scroll to top again after a short delay to override any browser behavior
-    setTimeout(() => {
-      window.scrollTo(0, 0)
-    }, 100)
-  }, [])
-
-  const getNavbarTitle = () => {
-    switch (activeSection) {
-      case 'quantum': return 'Nephilim Quantum'
-      case 'ai': return 'Nephilim AI'
-      case 'life-science': return 'Nephilim LifeScience'
-      case 'about': return 'Nephilim Technologies'
-      default: return 'Nephilim'
-    }
-  }
+  const activeNavMeta = NAV_LINKS.find((link) => link.id === activeSection)
 
   return (
-    // outer inset so the rounded gradient box sits responsive padding from each screen edge
-    <Box minH="100vh" p={padding} bg="transparent">
-      {/* Desktop Navigation - Hidden on mobile */}
+    <Box minH="100vh" p={{ base: '10px', md: '15px' }} bg="#090d16">
+      {/* Desktop Navigation - Visible immediately, frosted obsidian glass on scroll */}
       <Box
+        as="nav"
+        aria-label="Primary navigation"
         position="fixed"
-        top={padding}
-        height={'10vh'}
-        left={padding}
-        right={padding}
+        top={{ base: '10px', md: '15px' }}
+        left={{ base: '10px', md: '15px' }}
+        right={{ base: '10px', md: '15px' }}
         zIndex={1000}
-        opacity={isNavVisible ? 1 : 0}
-        transform={isNavVisible ? 'translateY(0)' : 'translateY(-20px)'}
-        transition="all 0.4s cubic-bezier(0.4, 0, 0.2, 1)"
-        pointerEvents={isNavVisible ? 'auto' : 'none'}
         display={{ base: 'none', md: 'block' }}
       >
         <Box
-          /* translucent gradient (glassmorphism) */
-          bgGradient="linear(135deg, rgba(187,125,164,0.8) 0%, rgba(96,194,227,0.8) 100%)"
-          borderRadius={borderRadius}
-          px={{ base: 4, md: 8 }}
-          py={{ base: 3, md: 4 }}
-          backdropFilter="blur(4px) saturate(120%)"
-          sx={{ WebkitBackdropFilter: 'blur(12px) saturate(120%)' }}
-          opacity={1}
+          bg={isScrolled ? 'rgba(9, 13, 22, 0.86)' : 'rgba(9, 13, 22, 0.24)'}
+          border="1px solid"
+          borderColor={isScrolled ? 'rgba(255, 255, 255, 0.1)' : 'rgba(255, 255, 255, 0.06)'}
+          borderRadius="18px"
+          px={{ md: 6, lg: 8 }}
+          py={2.5}
+          backdropFilter={isScrolled ? 'blur(16px) saturate(140%)' : 'blur(6px)'}
+          sx={{
+            WebkitBackdropFilter: isScrolled ? 'blur(16px) saturate(140%)' : 'blur(6px)',
+          }}
+          boxShadow={isScrolled ? '0 12px 32px -12px rgba(0, 0, 0, 0.7)' : 'none'}
+          transition="all 0.3s cubic-bezier(0.4, 0, 0.2, 1)"
         >
-          <HStack justify="space-between" align="center" spacing={{ base: 2, md: 4 }}>
-            <HStack spacing={2}>
+          <HStack justify="space-between" align="center" spacing={4}>
+            <HStack
+              as="button"
+              type="button"
+              spacing={3}
+              bg="transparent"
+              border="none"
+              cursor="pointer"
+              onClick={() => scrollToSection('hero')}
+              _hover={{ opacity: 0.9 }}
+              transition="opacity 0.2s ease"
+            >
               <Image
                 src="/neplogo.png"
                 alt="Nephilim Logo"
-                boxSize="40px"
+                boxSize="32px"
                 objectFit="contain"
-                animation={!prefersReduced ? `${logoPop} 900ms cubic-bezier(.2,.9,.2,1) forwards` : undefined}
-                aria-hidden={prefersReduced}
               />
-              <Box
-                minW="300px"
-                display="flex"
-                alignItems="center"
-              >
+              <HStack spacing={2} align="baseline">
                 <Text
-                  key={activeSection} // Key change triggers animation
-                  fontSize={bannerFontSize}
+                  fontSize="xl"
                   fontWeight="bold"
                   color="white"
-                  cursor="pointer"
-                  onClick={() => scrollToSection('hero')}
-                  _hover={{ opacity: 0.8 }}
-                  animation={`${fadeUp} 0.5s ease-out forwards`}
+                  letterSpacing="-0.02em"
                   whiteSpace="nowrap"
-                  lineHeight="1.2"
-                  pb="2px" // Slight padding for descenders
                 >
-                  {getNavbarTitle()}
+                  Nephilim
                 </Text>
-              </Box>
+                {activeNavMeta && (
+                  <Text
+                    key={activeNavMeta.id}
+                    fontSize="sm"
+                    fontWeight="semibold"
+                    color={activeNavMeta.accent}
+                    whiteSpace="nowrap"
+                    animation={!prefersReduced ? `${fadeUp} 0.3s ease-out` : undefined}
+                  >
+                    · {activeNavMeta.title}
+                  </Text>
+                )}
+              </HStack>
             </HStack>
 
-            <HStack spacing={{ base: 1, md: 2 }}>
-              <Button
-                variant="ghost"
-                color="white"
-                fontSize={navFontSize}
-                transition="background 0.2s, border-radius 0.2s"
-                _hover={{ bg: 'whiteAlpha.200', borderRadius: '9999px' }}
-                onClick={() => scrollToSection('quantum')}
-              >
-                Quantum
-              </Button>
-              <Button
-                variant="ghost"
-                color="white"
-                fontSize={navFontSize}
-                _hover={{ bg: 'whiteAlpha.200', borderRadius: '9999px' }}
-                onClick={() => scrollToSection('ai')}
-              >
-                AI
-              </Button>
-              <Button
-                variant="ghost"
-                color="white"
-                fontSize={navFontSize}
-                _hover={{ bg: 'whiteAlpha.200', borderRadius: '9999px' }}
-                onClick={() => scrollToSection('life-science')}
-              >
-                Life Science
-              </Button>
-              <Button
-                variant="ghost"
-                color="white"
-                fontSize={navFontSize}
-                _hover={{ bg: 'whiteAlpha.200', borderRadius: '9999px' }}
-                onClick={() => scrollToSection('about')}
-              >
-                About
-              </Button>
+            <HStack spacing={1.5}>
+              {NAV_LINKS.map((item) => {
+                const isActive = activeSection === item.id
+                return (
+                  <Button
+                    key={item.id}
+                    size="sm"
+                    variant="ghost"
+                    color={isActive ? 'white' : 'gray.300'}
+                    bg={isActive ? 'rgba(255, 255, 255, 0.08)' : 'transparent'}
+                    border="1px solid"
+                    borderColor={isActive ? `${item.accent}55` : 'transparent'}
+                    fontSize="sm"
+                    fontWeight={isActive ? 'semibold' : 'medium'}
+                    borderRadius="full"
+                    px={4}
+                    py={4}
+                    transition="all 0.2s ease"
+                    _hover={{
+                      bg: 'rgba(255, 255, 255, 0.08)',
+                      color: 'white',
+                    }}
+                    onClick={() => scrollToSection(item.id)}
+                    leftIcon={
+                      <Box
+                        w="6px"
+                        h="6px"
+                        borderRadius="full"
+                        bg={item.accent}
+                        opacity={isActive ? 1 : 0.45}
+                        transition="opacity 0.2s ease"
+                      />
+                    }
+                  >
+                    {item.label}
+                  </Button>
+                )
+              })}
             </HStack>
           </HStack>
         </Box>
@@ -242,182 +236,343 @@ function App() {
       {/* Mobile Navigation */}
       <MobileNavigation
         scrollToSection={scrollToSection}
-        isNavVisible={isNavVisible}
+        activeSection={activeSection}
+        isScrolled={isScrolled}
       />
 
-      {/* Global scrollbar styles - removed scroll-snap to avoid conflicts */}
-      <style>{`
-        /* WebKit browsers */
-        ::-webkit-scrollbar { width: 12px; height: 12px; }
-        ::-webkit-scrollbar-track { background: rgba(0,0,0,0.06); }
-        ::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.22); border-radius: 999px; border: 3px solid transparent; background-clip: padding-box; }
-        ::-webkit-scrollbar-thumb:hover { background: rgba(0,0,0,0.32); }
-
-        /* Firefox */
-        html { scrollbar-width: thin; scrollbar-color: rgba(0,0,0,0.22) rgba(0,0,0,0.06); }
-        
-        /* Smooth scroll behavior only - removed scroll-snap to avoid conflicts with useScrollManager */
-        html {
-          scroll-behavior: smooth;
-        }
-        
-        /* Prevent momentum scrolling on mobile for better control */
-        @media (max-width: 768px) {
-          body {
-            overscroll-behavior: contain;
-          }
-        }
-      `}</style>
+      {/* Hero Section */}
       <Box
-        borderRadius={borderRadius}
+        id="hero"
+        borderRadius={{ base: '16px', md: '24px' }}
         overflow="hidden"
-        height={{ base: 'calc(100vh - 20px)', md: 'calc(100vh - 30px)' }}
+        minH={{ base: 'calc(100vh - 20px)', md: 'calc(100vh - 30px)' }}
         position="relative"
+        display="flex"
+        alignItems="center"
+        justifyContent="center"
+        border="1px solid rgba(255, 255, 255, 0.08)"
+        bg="#090d16"
+        pt={{ base: '84px', md: '96px' }}
+        pb={{ base: 10, md: 12 }}
       >
-        {/* Hero */}
-        <Box
-          id="hero"
+        <VideoBackground
+          src="/bg_vid.mp4"
+          poster="/bgvec.png"
+          fallbackImage="/bgvec.png"
+          autoPlay={!prefersReduced}
+        />
+
+        <GrainEffect opacity={0.04} />
+
+        <Container
+          maxW="container.xl"
+          zIndex={2}
+          textAlign="center"
+          px={{ base: 4, md: 8 }}
           position="relative"
-          height="100%"
-          display="flex"
-          alignItems="center"
-          justifyContent="center"
-          overflow="hidden"
         >
-          {/* Background Layer */}
-          {backgroundType === 'video' ? (
-            <VideoBackground
-              src={videoUrl}
-              fallbackImage="/wallpaper.png"
-            />
-          ) : (
-            <Box
-              position="absolute"
-              top={0}
-              left={0}
-              right={0}
-              bottom={0}
-              bgGradient="linear(135deg, #e55d87 0%, #5fc3e4 100%)"
-              zIndex={0}
-            />
-          )}
-
-          {/* Grain Effect Overlay */}
-          <GrainEffect
-            intensity={0.5}
-            opacity={0.15}
-            animate={true}
-            speed={1}
-          />
-
-          <Container
-            maxW={{ base: 'container.sm', md: 'container.md' }}
-            zIndex={1}
-            textAlign="center"
-            px={{ base: 4, md: 6 }}
-            position="relative"
+          <VStack
+            spacing={{ base: 6, md: 7 }}
+            animation={!prefersReduced ? `${fadeUp} 0.45s ease-out` : undefined}
           >
-            <VStack spacing={{ base: 6, md: 8 }}>
+            {/* Brand Mark & Pill */}
+            <VStack spacing={3}>
               <Image
                 src="/neplogo.png"
                 alt="Nephilim Logo"
-                boxSize={logoSize}
+                boxSize={{ base: '56px', md: '72px' }}
                 objectFit="contain"
-                opacity={0}
-                animation={!prefersReduced ? `${logoPop} 900ms cubic-bezier(.2,.9,.2,1) forwards` : undefined}
-                aria-hidden={prefersReduced}
               />
-
-              <Box
-                width={{ base: '48px', md: '64px' }}
-                height={{ base: '3px', md: '4px' }}
-                bg="white"
-                opacity={0}
-                transform="scaleX(.7)"
-                animation={!prefersReduced ? `separator 600ms ease forwards` : undefined}
-                sx={{
-                  '@keyframes separator': {
-                    from: { opacity: 0, transform: 'scaleX(.6)' },
-                    to: { opacity: 1, transform: 'scaleX(1)' },
-                  },
-                  animationDelay: '850ms',
-                }}
-              />
-
-              <TypewriterText
-                heading="Nephilim"
-                taglines={[
-                  "Accelerating research with AI.",
-                  "Transforming data into insights.",
-                  "Powering next-generation solutions.",
-                  "Innovating for a smarter future."
-                ]}
-                typingSpeed={50}
-                deletingSpeed={20}
-                pauseDuration={2000}
-                cursorBlinkSpeed={400}
-                headingSize={headingSize}
-                textSize={textSize}
-                color="white"
-                prefersReducedMotion={prefersReduced}
-              />
-
-              {/* Animated Scroll Indicator */}
-              <Box mt={{ base: 6, md: 8 }}>
-                <ScrollIndicator
-                  onClick={() => scrollToNext()}
-                  size={{ base: '32px', md: '40px' }}
+              <HStack
+                spacing={2}
+                px={3.5}
+                py={1.5}
+                borderRadius="full"
+                bg="rgba(9, 13, 22, 0.65)"
+                border="1px solid rgba(255, 255, 255, 0.12)"
+                backdropFilter="blur(8px)"
+              >
+                <Box
+                  w="7px"
+                  h="7px"
+                  borderRadius="full"
+                  bgGradient="linear(to-r, #38bdf8, #a855f7)"
                 />
+                <Text
+                  fontSize="xs"
+                  fontWeight="bold"
+                  letterSpacing="0.18em"
+                  color="gray.200"
+                  textTransform="uppercase"
+                >
+                  Nephilim Technologies
+                </Text>
+              </HStack>
+            </VStack>
+
+            {/* Immediate Crisp Headline */}
+            <Heading
+              as="h1"
+              fontSize={{ base: '2xl', sm: '3xl', md: '4xl', xl: '44px' }}
+              fontWeight="bold"
+              color="white"
+              lineHeight={1.2}
+              letterSpacing="-0.025em"
+              maxW="6xl"
+              display="flex"
+              flexWrap="wrap"
+              justifyContent="center"
+              alignItems="center"
+              columnGap={{ base: 2.5, md: 3 }}
+              rowGap={1}
+            >
+              <Box as="span" color="#e0f2fe" whiteSpace="nowrap">
+                Quantum Photonics
+              </Box>{' '}
+              <Box
+                as="span"
+                color="#38bdf8"
+                display={{ base: 'none', md: 'inline' }}
+                aria-hidden="true"
+              >
+                ·
+              </Box>{' '}
+              <Box
+                as="span"
+                bgGradient="linear(to-r, #38bdf8, #c084fc)"
+                bgClip="text"
+                whiteSpace="nowrap"
+              >
+                Multi-Agent AI
+              </Box>{' '}
+              <Box
+                as="span"
+                color="#34d399"
+                display={{ base: 'none', md: 'inline' }}
+                aria-hidden="true"
+              >
+                ·
+              </Box>{' '}
+              <Box as="span" color="#ecfdf5" whiteSpace="nowrap">
+                In-Silico Biologics
               </Box>
+            </Heading>
+
+            {/* Concise 1-Line Convergence Summary */}
+            <Text
+              fontSize={{ base: 'md', md: 'xl' }}
+              color="gray.300"
+              maxW="2xl"
+              lineHeight={1.65}
+              fontWeight="normal"
+            >
+              AI-designed silicon photonic hardware, coordinated multi-agent intelligence, and generative protein engineering—unified on one scientific compute stack.
+            </Text>
+
+            {/* Clean Dual CTAs */}
+            <Flex
+              direction={{ base: 'column', sm: 'row' }}
+              gap={4}
+              pt={2}
+              w={{ base: '100%', sm: 'auto' }}
+              justify="center"
+            >
+              <Button
+                size="lg"
+                borderRadius="full"
+                px={7}
+                bgGradient="linear(135deg, #38bdf8 0%, #a855f7 100%)"
+                color="#090d16"
+                fontWeight="bold"
+                fontSize="md"
+                rightIcon={<ArrowRight size={17} />}
+                _hover={{
+                  opacity: 0.94,
+                  transform: 'translateY(-1px)',
+                  boxShadow: '0 12px 28px -8px rgba(56, 189, 248, 0.45)',
+                }}
+                _active={{ transform: 'translateY(0)' }}
+                transition="all 0.2s ease"
+                onClick={() => scrollToSection('quantum')}
+              >
+                Explore Platforms
+              </Button>
+
+              <Button
+                size="lg"
+                variant="outline"
+                borderRadius="full"
+                px={7}
+                bg="rgba(9, 13, 22, 0.55)"
+                border="1px solid rgba(255, 255, 255, 0.18)"
+                color="white"
+                fontWeight="semibold"
+                fontSize="md"
+                backdropFilter="blur(8px)"
+                _hover={{
+                  bg: 'rgba(255, 255, 255, 0.1)',
+                  borderColor: 'rgba(56, 189, 248, 0.5)',
+                  transform: 'translateY(-1px)',
+                }}
+                _active={{ transform: 'translateY(0)' }}
+                transition="all 0.2s ease"
+                onClick={() => scrollToSection('footer')}
+              >
+                Partner With Us
+              </Button>
+            </Flex>
+
+            {/* Scroll Indicator */}
+            <Box pt={{ base: 2, md: 4 }}>
+              <ScrollIndicator onClick={() => scrollToSection('convergence')} />
+            </Box>
+          </VStack>
+        </Container>
+      </Box>
+
+      {/* Compact 3-Pillar Convergence Bridge Strip */}
+      <Box
+        id="convergence"
+        pt={{ base: '12px', md: '16px' }}
+        scrollMarginTop={{ base: '80px', md: '88px' }}
+      >
+        <Box
+          borderRadius={{ base: '16px', md: '24px' }}
+          bg="rgba(15, 23, 42, 0.78)"
+          bgGradient="linear(165deg, rgba(15, 23, 42, 0.88) 0%, rgba(9, 13, 22, 0.94) 100%)"
+          border="1px solid rgba(255, 255, 255, 0.08)"
+          boxShadow="0 20px 50px rgba(0, 0, 0, 0.4)"
+          position="relative"
+          overflow="hidden"
+        >
+          <Container maxW="container.xl" py={{ base: 8, md: 10 }} px={{ base: 4, md: 8 }}>
+            <VStack spacing={{ base: 6, md: 7 }} align="stretch">
+              <Flex
+                direction={{ base: 'column', md: 'row' }}
+                justify="space-between"
+                align={{ base: 'flex-start', md: 'flex-end' }}
+                gap={3}
+              >
+                <Box>
+                  <Text
+                    fontSize="xs"
+                    fontWeight="bold"
+                    textTransform="uppercase"
+                    letterSpacing="0.16em"
+                    bgGradient="linear(to-r, #38bdf8, #a855f7)"
+                    bgClip="text"
+                    mb={1.5}
+                  >
+                    Convergence Architecture
+                  </Text>
+                  <Heading
+                    as="h2"
+                    fontSize={{ base: 'xl', md: '2xl' }}
+                    fontWeight="bold"
+                    color="white"
+                    letterSpacing="-0.02em"
+                  >
+                    Three pillars reinforcing one closed discovery loop
+                  </Heading>
+                </Box>
+                <Text fontSize="sm" color="gray.400" maxW="md" lineHeight={1.6}>
+                  AI designs photonic chips and molecular candidates; photonics accelerates optical compute and high-sensitivity readout.
+                </Text>
+              </Flex>
+
+              <SimpleGrid columns={{ base: 1, md: 3 }} spacing={{ base: 4, md: 5 }}>
+                {CONVERGENCE_PILLARS.map((pillar) => {
+                  const IconComponent = pillar.icon
+                  return (
+                    <Box
+                      key={pillar.targetId}
+                      as="button"
+                      type="button"
+                      textAlign="left"
+                      onClick={() => scrollToSection(pillar.targetId)}
+                      bg="rgba(9, 13, 22, 0.62)"
+                      border="1px solid rgba(255, 255, 255, 0.08)"
+                      borderRadius={{ base: '14px', md: '18px' }}
+                      p={{ base: 5, md: 6 }}
+                      position="relative"
+                      overflow="hidden"
+                      cursor="pointer"
+                      transition="all 0.25s ease"
+                      _hover={{
+                        borderColor: `${pillar.accent}66`,
+                        transform: 'translateY(-2px)',
+                        bg: 'rgba(15, 23, 42, 0.82)',
+                      }}
+                      _focusVisible={{
+                        outline: `2px solid ${pillar.accent}`,
+                        outlineOffset: '2px',
+                      }}
+                    >
+                      <Box
+                        position="absolute"
+                        top={0}
+                        left={0}
+                        right={0}
+                        height="2px"
+                        bgGradient={`linear(to-r, ${pillar.accent}, transparent)`}
+                        opacity={0.8}
+                      />
+
+                      <VStack align="start" spacing={3}>
+                        <HStack justify="space-between" width="100%">
+                          <Text
+                            fontSize="xs"
+                            fontWeight="bold"
+                            color={pillar.accent}
+                            textTransform="uppercase"
+                            letterSpacing="0.12em"
+                          >
+                            {pillar.label}
+                          </Text>
+                          <Box
+                            p={2}
+                            borderRadius="10px"
+                            bg={`${pillar.accent}18`}
+                            border="1px solid"
+                            borderColor={`${pillar.accent}44`}
+                            color={pillar.accent}
+                          >
+                            <IconComponent size={16} />
+                          </Box>
+                        </HStack>
+
+                        <Heading as="h3" fontSize="lg" fontWeight="bold" color="gray.50">
+                          {pillar.title}
+                        </Heading>
+
+                        <Text fontSize="sm" color="gray.400" lineHeight={1.6}>
+                          {pillar.description}
+                        </Text>
+
+                        <HStack spacing={1.5} color={pillar.accent} fontSize="xs" fontWeight="semibold" pt={1}>
+                          <Text>{pillar.cta}</Text>
+                          <ArrowRight size={13} />
+                        </HStack>
+                      </VStack>
+                    </Box>
+                  )
+                })}
+              </SimpleGrid>
             </VStack>
           </Container>
         </Box>
-
       </Box>
 
-      {/* Grain Effect Toggle */}
-      {/* <Box
-      position="fixed"
-      bottom={4}
-      left={4}
-      zIndex={1000}
-      bg="rgba(0, 0, 0, 0.6)"
-      backdropFilter="blur(8px)"
-      borderRadius="md"
-      p={3}
-      display="flex"
-      alignItems="center"
-      gap={2}
-    >
-      <Text color="white" fontSize="sm">Grain Effect</Text>
-      <Button
-        size="sm"
-        colorScheme={grainEffectEnabled ? "blue" : "gray"}
-        onClick={() => setGrainEffectEnabled(!grainEffectEnabled)}
-      >
-        {grainEffectEnabled ? 'ON' : 'OFF'}
-      </Button>
-    </Box> */}
-
-      {/* Background Configuration */}
-      {/* <BackgroundConfig
-      onBackgroundChange={setBackgroundType}
-      currentBackground={backgroundType}
-    /> */}
-      {/* Quantum Section */}
-      <QuantumSection grainEffectEnabled={grainEffectEnabled} />
-
-      {/* AI Section */}
-      <AISection grainEffectEnabled={grainEffectEnabled} />
-
-      {/* Life Science Section */}
-      <LifeScienceSection grainEffectEnabled={grainEffectEnabled} />
+      {/* Domain Sections */}
+      {domains.map((domain) => (
+        <DomainSection key={domain.id} domain={domain} />
+      ))}
 
       {/* About Section */}
-      <AboutSection grainEffectEnabled={grainEffectEnabled} />
+      <AboutSection />
 
       {/* Footer Section */}
-      <Footer grainEffectEnabled={grainEffectEnabled} />
+      <Footer />
     </Box>
   )
 }
