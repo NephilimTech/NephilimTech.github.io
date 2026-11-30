@@ -1,16 +1,16 @@
 import {
-  Box,
-  Button,
-  HStack,
   Modal,
+  ModalOverlay,
+  ModalContent,
+  ModalHeader,
+  ModalFooter,
   ModalBody,
   ModalCloseButton,
-  ModalContent,
-  ModalFooter,
-  ModalHeader,
-  ModalOverlay,
+  Button,
   Text,
   VStack,
+  useBreakpointValue,
+  Text as ChakraText,
 } from '@chakra-ui/react'
 
 interface SectionModalProps {
@@ -19,159 +19,100 @@ interface SectionModalProps {
   title: string
   content?: string
   gradient?: string
-  accentColor?: string
   category?: string
 }
 
-export const SectionModal = ({
-  isOpen,
-  onClose,
-  title,
-  content = 'Additional details will be added here soon. This modal will contain more information about this section.',
-  gradient = 'linear(135deg, #e0f2fe 0%, #38bdf8 55%, #0284c7 100%)',
-  accentColor = '#38bdf8',
+export const SectionModal = ({ 
+  isOpen, 
+  onClose, 
+  title, 
+  content = "Additional details will be added here soon. This modal will contain more information about this section.",
+  gradient = "linear(135deg, #667eea 0%, #764ba2 100%)",
   category,
 }: SectionModalProps) => {
+  const modalSize = useBreakpointValue({ base: 'sm', md: 'md', lg: 'lg' })
+  const borderRadius = useBreakpointValue({ base: '15px', md: '25px' })
   const contentLines = content
     ? content
         .split('\n')
-        .map((line) => line.trim())
-        .filter((line) => line.length > 0)
+        .map(line => line.trim())
+        .filter(line => line.length > 0)
     : []
 
   return (
-    <Modal
-      isOpen={isOpen}
-      onClose={onClose}
-      size="xl"
+    <Modal 
+      isOpen={isOpen} 
+      onClose={onClose} 
+      size={modalSize}
       isCentered
       scrollBehavior="inside"
     >
-      <ModalOverlay bg="blackAlpha.700" backdropFilter="blur(8px)" />
+      <ModalOverlay 
+        bg="blackAlpha.600"
+        backdropFilter="blur(4px)"
+      />
       <ModalContent
-        maxW={{ base: 'calc(100vw - 24px)', md: '2xl' }}
-        borderRadius={{ base: '16px', md: '24px' }}
-        bg="rgba(15, 23, 42, 0.94)"
-        backdropFilter="blur(16px)"
-        border="1px solid rgba(255, 255, 255, 0.12)"
-        boxShadow="0 25px 70px rgba(0, 0, 0, 0.65)"
-        color="gray.100"
+        borderRadius={borderRadius}
+        bg="white"
+        boxShadow="0 20px 60px rgba(0,0,0,0.3)"
       >
         <ModalHeader
-          pt={6}
-          pb={4}
-          px={{ base: 5, md: 6 }}
-          pr={12}
-          borderBottom="1px solid rgba(255, 255, 255, 0.08)"
+          bgGradient={gradient}
+          bgClip="text"
+          fontSize={{ base: "xl", md: "2xl" }}
+          fontWeight="bold"
+          textAlign="center"
+          py={6}
         >
-          {category && (
-            <HStack spacing={2} mb={2}>
-              <Box
-                w="6px"
-                h="6px"
-                borderRadius="full"
-                bg={accentColor}
-                flexShrink={0}
-              />
-              <Text
-                fontSize="xs"
-                color={accentColor}
+          {title}
+        </ModalHeader>
+        <ModalCloseButton 
+          color="gray.600"
+          _hover={{ color: "gray.800" }}
+        />
+        
+        <ModalBody py={6}>
+          <VStack spacing={4} align="start">
+            {category && (
+              <ChakraText
+                fontSize="sm"
+                color="#667eea"
                 textTransform="uppercase"
-                letterSpacing="0.14em"
+                letterSpacing="wide"
                 fontWeight="bold"
               >
                 {category}
-              </Text>
-            </HStack>
-          )}
-          <Text
-            as="span"
-            display="block"
-            bgGradient={gradient}
-            bgClip="text"
-            fontSize={{ base: 'lg', md: '2xl' }}
-            fontWeight="bold"
-            lineHeight={1.25}
-          >
-            {title}
-          </Text>
-        </ModalHeader>
+              </ChakraText>
+            )}
 
-        <ModalCloseButton
-          color="gray.300"
-          _hover={{ color: 'white', bg: 'whiteAlpha.200' }}
-          borderRadius="full"
-          top={4}
-          right={4}
-        />
-
-        <ModalBody py={6} px={{ base: 5, md: 6 }}>
-          <VStack spacing={4} align="stretch">
             {contentLines.map((line, idx) => {
               const isBullet = /^[-•]/.test(line)
               const textValue = isBullet ? line.replace(/^[-•]\s*/, '') : line
-
-              if (isBullet) {
-                return (
-                  <HStack
-                    key={`${title}-line-${idx}`}
-                    align="start"
-                    spacing={3}
-                    pl={1}
-                  >
-                    <Box
-                      w="6px"
-                      h="6px"
-                      borderRadius="full"
-                      bg={accentColor}
-                      mt="10px"
-                      flexShrink={0}
-                    />
-                    <Text
-                      fontSize={{ base: 'sm', md: 'md' }}
-                      color="gray.300"
-                      lineHeight={1.75}
-                    >
-                      {textValue}
-                    </Text>
-                  </HStack>
-                )
-              }
-
               return (
                 <Text
                   key={`${title}-line-${idx}`}
-                  fontSize={{ base: 'sm', md: 'md' }}
-                  color="gray.200"
-                  lineHeight={1.75}
+                  fontSize={{ base: isBullet ? 'sm' : 'md', md: isBullet ? 'md' : 'lg' }}
+                  color={isBullet ? 'gray.600' : 'gray.700'}
+                  lineHeight={1.8}
                 >
-                  {textValue}
+                  {isBullet ? `• ${textValue}` : textValue}
                 </Text>
               )
             })}
           </VStack>
         </ModalBody>
 
-        <ModalFooter
-          bg="rgba(9, 13, 22, 0.5)"
-          borderTop="1px solid rgba(255, 255, 255, 0.08)"
-          borderBottomRadius={{ base: '16px', md: '24px' }}
+        <ModalFooter 
+          bg="gray.50"
+          borderBottomRadius={borderRadius}
           py={4}
-          px={{ base: 5, md: 6 }}
         >
-          <Button
+          <Button 
+            colorScheme="blue" 
+            mr={3} 
             onClick={onClose}
             borderRadius="full"
             px={6}
-            size="sm"
-            bg={`${accentColor}22`}
-            color={accentColor}
-            border="1px solid"
-            borderColor={`${accentColor}66`}
-            _hover={{
-              bg: `${accentColor}36`,
-              borderColor: accentColor,
-            }}
           >
             Close
           </Button>

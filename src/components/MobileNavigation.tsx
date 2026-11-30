@@ -9,26 +9,25 @@ import {
   Portal,
   Image,
 } from '@chakra-ui/react'
-import { Menu, X } from 'lucide-react'
+// Custom SVG icons since @chakra-ui/icons is not available
+const HamburgerIcon = () => (
+  <svg width="24px" height="24px" viewBox="0 0 24 24" fill="currentColor">
+    <path d="M3 12h18M3 6h18M3 18h18" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
+  </svg>
+)
 
-const NAV_ITEMS = [
-  { id: 'quantum', label: 'Quantum', accent: '#38bdf8' },
-  { id: 'ai', label: 'AI', accent: '#c084fc' },
-  { id: 'life-science', label: 'Life Science', accent: '#34d399' },
-  { id: 'about', label: 'About', accent: '#a855f7' },
-]
+const CloseIcon = () => (
+  <svg width="20px" height="20px" viewBox="0 0 24 24" fill="currentColor">
+    <path d="M18 6L6 18M6 6l12 12" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
+  </svg>
+)
 
 interface MobileNavigationProps {
   scrollToSection: (sectionId: string) => void
-  activeSection?: string
-  isScrolled?: boolean
+  isNavVisible: boolean
 }
 
-export const MobileNavigation = ({
-  scrollToSection,
-  activeSection = 'hero',
-  isScrolled = false,
-}: MobileNavigationProps) => {
+export const MobileNavigation = ({ scrollToSection, isNavVisible }: MobileNavigationProps) => {
   const { isOpen, onOpen, onClose } = useDisclosure()
 
   const handleNavClick = (sectionId: string) => {
@@ -38,78 +37,52 @@ export const MobileNavigation = ({
 
   return (
     <>
-      {/* Mobile Top Bar - Immediately visible, frosted obsidian glass on scroll */}
+      {/* Mobile Menu Button */}
       <Box
         position="fixed"
-        top="10px"
-        left="10px"
-        right="10px"
+        top="15px"
+        right="15px"
         zIndex={1001}
+        opacity={isNavVisible ? 1 : 0}
+        transform={isNavVisible ? 'translateY(0)' : 'translateY(-20px)'}
+        transition="all 0.4s cubic-bezier(0.4, 0, 0.2, 1)"
+        pointerEvents={isNavVisible ? 'auto' : 'none'}
         display={{ base: 'block', md: 'none' }}
       >
-        <HStack
-          justify="space-between"
-          align="center"
-          px={4}
-          py={2.5}
-          borderRadius="16px"
-          bg={isScrolled ? 'rgba(9, 13, 22, 0.86)' : 'rgba(9, 13, 22, 0.25)'}
-          border="1px solid"
-          borderColor={isScrolled ? 'rgba(255, 255, 255, 0.1)' : 'rgba(255, 255, 255, 0.06)'}
-          backdropFilter={isScrolled ? 'blur(16px) saturate(140%)' : 'blur(8px)'}
-          sx={{
-            WebkitBackdropFilter: isScrolled ? 'blur(16px) saturate(140%)' : 'blur(8px)',
+        <IconButton
+          aria-label="Open Menu"
+          size="lg"
+          icon={<HamburgerIcon />}
+          onClick={onOpen}
+          bg="rgba(187,125,164,0.8)"
+          color="white"
+          _hover={{
+            bg: 'rgba(187,125,164,0.9)',
+            transform: 'scale(1.05)'
           }}
-          boxShadow={isScrolled ? '0 10px 30px -10px rgba(0, 0, 0, 0.7)' : 'none'}
-          transition="all 0.3s cubic-bezier(0.4, 0, 0.2, 1)"
-        >
-          <HStack
-            spacing={2.5}
-            as="button"
-            type="button"
-            onClick={() => scrollToSection('hero')}
-            bg="transparent"
-            border="none"
-            cursor="pointer"
-          >
-            <Image
-              src="/neplogo.png"
-              alt="Nephilim Logo"
-              boxSize="28px"
-              objectFit="contain"
-            />
-            <Text fontSize="md" fontWeight="bold" color="white" letterSpacing="-0.01em">
-              Nephilim
-            </Text>
-          </HStack>
-
-          <IconButton
-            aria-label="Open Menu"
-            size="sm"
-            icon={<Menu size={20} />}
-            onClick={onOpen}
-            bg="rgba(255, 255, 255, 0.08)"
-            border="1px solid rgba(255, 255, 255, 0.1)"
-            color="white"
-            _hover={{
-              bg: 'rgba(56, 189, 248, 0.18)',
-              borderColor: 'rgba(56, 189, 248, 0.4)',
-            }}
-            borderRadius="10px"
-          />
-        </HStack>
+          _active={{
+            transform: 'scale(0.95)'
+          }}
+          borderRadius="12px"
+          backdropFilter="blur(12px) saturate(120%)"
+          sx={{ WebkitBackdropFilter: 'blur(12px) saturate(120%)' }}
+        />
       </Box>
 
-      {/* Mobile Menu Drawer */}
+      {/* Mobile Menu Overlay */}
       {isOpen && (
         <Portal>
           <Box
             position="fixed"
-            inset={0}
-            bg="rgba(4, 7, 15, 0.72)"
-            backdropFilter="blur(6px)"
+            top={0}
+            left={0}
+            right={0}
+            bottom={0}
+            bg="rgba(0, 0, 0, 0.5)"
             zIndex={1002}
             onClick={onClose}
+            opacity={isOpen ? 1 : 0}
+            transition="opacity 0.3s ease"
           />
           <Box
             position="fixed"
@@ -118,92 +91,117 @@ export const MobileNavigation = ({
             h="100vh"
             w="80%"
             maxW="320px"
-            bg="rgba(11, 17, 32, 0.96)"
-            borderLeft="1px solid rgba(255, 255, 255, 0.08)"
+            bgGradient="linear(135deg, rgba(187,125,164,0.95) 0%, rgba(96,194,227,0.95) 100%)"
             zIndex={1003}
-            boxShadow="-8px 0 32px rgba(0, 0, 0, 0.6)"
-            backdropFilter="blur(20px) saturate(140%)"
-            sx={{ WebkitBackdropFilter: 'blur(20px) saturate(140%)' }}
+            transform={isOpen ? 'translateX(0)' : 'translateX(100%)'}
+            transition="transform 0.3s cubic-bezier(0.4, 0, 0.2, 1)"
+            boxShadow="-4px 0 20px rgba(0, 0, 0, 0.1)"
+            backdropFilter="blur(12px) saturate(120%)"
+            sx={{ WebkitBackdropFilter: 'blur(12px) saturate(120%)' }}
           >
             <VStack h="100%" p={6} spacing={6} align="stretch">
               {/* Close Button */}
-              <HStack justify="space-between" align="center">
-                <HStack
-                  spacing={2.5}
-                  cursor="pointer"
-                  onClick={() => handleNavClick('hero')}
-                >
-                  <Image
-                    src="/neplogo.png"
-                    alt="Nephilim Logo"
-                    boxSize="32px"
-                    objectFit="contain"
-                  />
-                  <Text fontSize="lg" fontWeight="bold" color="white">
-                    Nephilim
-                  </Text>
-                </HStack>
-
+              <Box display="flex" justifyContent="flex-end">
                 <IconButton
                   aria-label="Close Menu"
-                  size="sm"
-                  icon={<X size={18} />}
+                  size="md"
+                  icon={<CloseIcon />}
                   onClick={onClose}
-                  bg="rgba(255, 255, 255, 0.08)"
-                  border="1px solid rgba(255, 255, 255, 0.1)"
+                  bg="whiteAlpha.200"
                   color="white"
                   _hover={{
-                    bg: 'rgba(255, 255, 255, 0.16)',
+                    bg: 'whiteAlpha.300',
+                    transform: 'rotate(90deg)'
                   }}
-                  borderRadius="10px"
+                  _active={{
+                    transform: 'rotate(90deg) scale(0.95)'
+                  }}
+                  borderRadius="8px"
+                  transition="all 0.2s ease"
                 />
+              </Box>
+
+              {/* Logo */}
+              <HStack justify="center" spacing={2}>
+                <Image
+                  src="/neplogo.png"
+                  alt="Nephilim Logo"
+                  boxSize="64px"
+                  objectFit="contain"
+                />
+                <Text
+                  fontSize="4xl"
+                  fontWeight="bold"
+                  color="white"
+                  textAlign="center"
+                  cursor="pointer"
+                  onClick={() => handleNavClick('hero')}
+                  transition="opacity 0.3s ease"
+                  _hover={{ opacity: 0.8 }}
+                >
+                  Nephilim
+                </Text>
               </HStack>
 
               {/* Navigation Items */}
-              <VStack spacing={2.5} align="stretch" flex={1} pt={4}>
-                {NAV_ITEMS.map((item) => {
-                  const isActive = activeSection === item.id
-                  return (
-                    <Button
-                      key={item.id}
-                      variant="ghost"
-                      color={isActive ? 'white' : 'gray.300'}
-                      bg={isActive ? 'rgba(255, 255, 255, 0.08)' : 'transparent'}
-                      border="1px solid"
-                      borderColor={isActive ? `${item.accent}66` : 'transparent'}
-                      justifyContent="flex-start"
-                      fontSize="md"
-                      fontWeight={isActive ? 'semibold' : 'medium'}
-                      py={6}
-                      px={4}
-                      borderRadius="14px"
-                      _hover={{
-                        bg: 'rgba(255, 255, 255, 0.08)',
-                        color: 'white',
-                      }}
-                      onClick={() => handleNavClick(item.id)}
-                      leftIcon={
-                        <Box
-                          w="8px"
-                          h="8px"
-                          borderRadius="full"
-                          bg={item.accent}
-                          opacity={isActive ? 1 : 0.65}
-                        />
-                      }
-                    >
-                      {item.label}
-                    </Button>
-                  )
-                })}
+              <VStack spacing={4} align="stretch" flex={1}>
+                <Button
+                  variant="ghost"
+                  color="white"
+                  justifyContent="flex-start"
+                  fontSize="lg"
+                  py={4}
+                  _hover={{ bg: 'whiteAlpha.200', transform: 'translateX(8px)' }}
+                  transition="all 0.2s ease"
+                  onClick={() => handleNavClick('quantum')}
+                >
+                  Quantum
+                </Button>
+                 
+                <Button
+                  variant="ghost"
+                  color="white"
+                  justifyContent="flex-start"
+                  fontSize="lg"
+                  py={4}
+                  _hover={{ bg: 'whiteAlpha.200', transform: 'translateX(8px)' }}
+                  transition="all 0.2s ease"
+                  onClick={() => handleNavClick('ai')}
+                >
+                  AI
+                </Button>
+                <Button
+                  variant="ghost"
+                  color="white"
+                  justifyContent="flex-start"
+                  fontSize="lg"
+                  py={4}
+                  _hover={{ bg: 'whiteAlpha.200', transform: 'translateX(8px)' }}
+                  transition="all 0.2s ease"
+                  onClick={() => handleNavClick('life-science')}
+                >
+                  Life Science
+                </Button>
+                <Button
+                  variant="ghost"
+                  color="white"
+                  justifyContent="flex-start"
+                  fontSize="lg"
+                  py={4}
+                  _hover={{ bg: 'whiteAlpha.200', transform: 'translateX(8px)' }}
+                  transition="all 0.2s ease"
+                  onClick={() => handleNavClick('about')}
+                >
+                  About
+                </Button>
               </VStack>
 
               {/* Footer Info */}
-              <Box pt={4} borderTop="1px solid rgba(255, 255, 255, 0.08)">
-                <Text color="gray.300" fontSize="xs" textAlign="center" fontWeight="medium">
-                  Nephilim Technologies Pvt Ltd
+              <Box pt={4} borderTop="1px solid" borderColor="whiteAlpha.200">
+                <Text color="white" fontSize="sm" textAlign="center">
+                  © Nephilim Technologies Pvt Ltd
                 </Text>
-                <Text color="gray.500" fontSize="xs" textAlign="center" mt={1}>
+                <Text color="white" fontSize="xs" textAlign="center" mt={2}>
                   © 2026 All rights reserved
                 </Text>
               </Box>

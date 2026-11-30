@@ -15,27 +15,27 @@ export interface DomainItem {
 
 export interface DomainConfig {
   id: 'quantum' | 'ai' | 'life-science'
-  pillarLabel: string
   title: string
   summary: string
+  summaryColor: string
   accentColor: string
   accentGradient: string
-  accentGlow: string
-  initialMediaSide: 'left' | 'right'
+  modalGradient: string
+  align: 'left' | 'right'
   items: DomainItem[]
 }
 
 export const domains: DomainConfig[] = [
   {
     id: 'quantum',
-    pillarLabel: 'Pillar 01 · Quantum Photonics',
     title: 'Quantum Technology',
     summary:
       'Our quantum research division is at the forefront of developing revolutionary quantum technologies that will transform industries like telecommunication, finance and healthcare.',
-    accentColor: '#38bdf8',
-    accentGradient: 'linear(135deg, #e0f2fe 0%, #38bdf8 55%, #0284c7 100%)',
-    accentGlow: 'rgba(56, 189, 248, 0.14)',
-    initialMediaSide: 'left',
+    summaryColor: 'gray.300',
+    accentColor: '#8a8a8aff',
+    accentGradient: 'linear(135deg, #eeeeeeff 0%, #a1a1a1ff 100%)',
+    modalGradient: 'linear(135deg, #667eea 0%, #764ba2 100%)',
+    align: 'left',
     items: [
       {
         id: 1,
@@ -67,14 +67,14 @@ export const domains: DomainConfig[] = [
   },
   {
     id: 'ai',
-    pillarLabel: 'Pillar 02 · Multi-Agent Intelligence',
     title: 'Artificial Intelligence',
     summary:
       'Harnessing the power of artificial intelligence to solve complex problems and drive innovation. Our AI research division develops cutting-edge machine learning models and intelligent systems that transform data into actionable insights across industries.',
-    accentColor: '#c084fc',
-    accentGradient: 'linear(135deg, #f3e8ff 0%, #c084fc 55%, #9333ea 100%)',
-    accentGlow: 'rgba(192, 132, 252, 0.14)',
-    initialMediaSide: 'left',
+    summaryColor: 'gray.400',
+    accentColor: '#f093fb',
+    accentGradient: 'linear(135deg, #f093fb 0%, #f5576c 100%)',
+    modalGradient: 'linear(135deg, #f093fb 0%, #f5576c 100%)',
+    align: 'right',
     items: [
       {
         id: 1,
@@ -99,14 +99,14 @@ export const domains: DomainConfig[] = [
   },
   {
     id: 'life-science',
-    pillarLabel: 'Pillar 03 · Computational Biology',
     title: 'Life Science',
     summary:
       'Accelerating the future of medicine with our premier In-silico Biologics Design platform. We harness the power of advanced computational modeling and artificial intelligence to engineer next-generation biologics with superior efficacy and developability.',
-    accentColor: '#34d399',
-    accentGradient: 'linear(135deg, #d1fae5 0%, #34d399 55%, #059669 100%)',
-    accentGlow: 'rgba(52, 211, 153, 0.14)',
-    initialMediaSide: 'right',
+    summaryColor: 'gray.300',
+    accentColor: '#5fac61ff',
+    accentGradient: 'linear(135deg, #5fac61ff 0%, #38613aff 100%)',
+    modalGradient: 'linear(135deg, #4CAF50 0%, #2E7D32 100%)',
+    align: 'left',
     items: [
       {
         id: 1,
